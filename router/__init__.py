@@ -6,7 +6,14 @@ format that scripts/analyze-telemetry.py reads back. gearbox remains the runtime
 base; this is the tuned policy made testable.
 """
 
-from .classifier import Decision, classify
+from .classifier import DEFAULT_SIGNALS, Decision, classify, resolve_signals
 from .config import DEFAULT_CONFIG, load_config
 
-__all__ = ["Decision", "classify", "DEFAULT_CONFIG", "load_config"]
+__all__ = [
+    "Decision",
+    "classify",
+    "resolve_signals",
+    "DEFAULT_SIGNALS",
+    "DEFAULT_CONFIG",
+    "load_config",
+]

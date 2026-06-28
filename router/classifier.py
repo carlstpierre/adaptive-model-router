@@ -24,47 +24,78 @@ from typing import Any, Dict, List, Optional
 # Phrases are matched as whole words/word-runs, case-insensitive. These encode
 # the trigger columns of the §4 rubric. Keep them short and high-precision;
 # precision beats recall here because a wrong step-down is costlier than a miss.
+#
+# These are *defaults*. They were tuned for coding-agent prompts; other domains
+# (a personal assistant, a research agent) should extend or replace them via
+# config — see resolve_signals() below and docs/integrations.md. That keeps the
+# vocabulary out of code so you can tune routing without forking the classifier.
 
-HAIKU_SIGNALS = [
-    "read the file", "read file", "show me", "cat ", "print the",
-    "grep", "ripgrep", "search for", "find the file", "glob", "list files",
-    "ls ", "rename", "move the file", "format", "reformat", "prettier",
-    "git status", "git log", "git diff", "git add", "git stash",
-    "typo", "fix the typo", "lowercase", "uppercase", "indent",
-    "bump the version", "update the changelog entry", "add a comment",
-    "convert to json", "convert to csv", "convert this", "convert it",
-    "to json", "to csv", "to markdown", "summarize",
-    "summarise", "tl;dr", "what does this say", "confirm", "yes do it",
-    "go ahead", "do it", "looks good",
-]
+DEFAULT_SIGNALS: Dict[str, List[str]] = {
+    "haiku": [
+        "read the file", "read file", "show me", "cat ", "print the",
+        "grep", "ripgrep", "search for", "find the file", "glob", "list files",
+        "ls ", "rename", "move the file", "format", "reformat", "prettier",
+        "git status", "git log", "git diff", "git add", "git stash",
+        "typo", "fix the typo", "lowercase", "uppercase", "indent",
+        "bump the version", "update the changelog entry", "add a comment",
+        "convert to json", "convert to csv", "convert this", "convert it",
+        "to json", "to csv", "to markdown", "summarize",
+        "summarise", "tl;dr", "what does this say", "confirm", "yes do it",
+        "go ahead", "do it", "looks good",
+    ],
+    "sonnet": [
+        "write a", "write the", "implement", "add a function", "add a method",
+        "create a component", "build a", "edit", "modify", "refactor this function",
+        "fix the bug", "fix this", "debug", "why is this failing", "make this pass",
+        "add a test", "write tests", "unit test", "code review", "review this",
+        "proofread", "rename across", "add validation", "handle the error",
+        "recommend", "which option", "compare these", "best way to",
+        "wire up", "hook up", "add an endpoint", "add a route",
+        # explanation / advice — reasoning, but standard-tier, not deep
+        "explain", "help me", "how do", "how does", "how to",
+        "why does", "why is", "name this", "name the", "what's the difference",
+    ],
+    "opus": [
+        "architect", "architecture", "design the system", "system design",
+        "trade-off", "tradeoff", "trade off", "across the codebase",
+        "multi-file", "multiple files", "whole codebase", "entire codebase",
+        "across modules", "across services", "data model", "schema design",
+        "race condition", "deadlock", "memory leak", "subtle bug",
+        "intermittent", "heisenbug", "root cause", "root-cause",
+        "plan the migration", "migration plan", "rearchitect", "re-architect",
+        "scalability", "consistency model", "distributed", "concurrency",
+        "rewrite the", "redesign", "end to end", "end-to-end",
+    ],
+}
 
-SONNET_SIGNALS = [
-    "write a", "write the", "implement", "add a function", "add a method",
-    "create a component", "build a", "edit", "modify", "refactor this function",
-    "fix the bug", "fix this", "debug", "why is this failing", "make this pass",
-    "add a test", "write tests", "unit test", "code review", "review this",
-    "proofread", "rename across", "add validation", "handle the error",
-    "recommend", "which option", "compare these", "best way to",
-    "wire up", "hook up", "add an endpoint", "add a route",
-    # explanation / advice — reasoning, but standard-tier, not deep
-    "explain", "help me", "how do", "how does", "how to",
-    "why does", "why is", "name this", "name the", "what's the difference",
-]
-
-OPUS_SIGNALS = [
-    "architect", "architecture", "design the system", "system design",
-    "trade-off", "tradeoff", "trade off", "across the codebase",
-    "multi-file", "multiple files", "whole codebase", "entire codebase",
-    "across modules", "across services", "data model", "schema design",
-    "race condition", "deadlock", "memory leak", "subtle bug",
-    "intermittent", "heisenbug", "root cause", "root-cause",
-    "plan the migration", "migration plan", "rearchitect", "re-architect",
-    "scalability", "consistency model", "distributed", "concurrency",
-    "rewrite the", "redesign", "end to end", "end-to-end",
-]
+# Back-compat aliases for anything importing the old names directly.
+HAIKU_SIGNALS = DEFAULT_SIGNALS["haiku"]
+SONNET_SIGNALS = DEFAULT_SIGNALS["sonnet"]
+OPUS_SIGNALS = DEFAULT_SIGNALS["opus"]
 
 TIER_TO_T = {"haiku": "T0", "sonnet": "T1", "opus": "T2"}
 TIER_ORDER = ["haiku", "sonnet", "opus"]
+
+
+def resolve_signals(config: Dict[str, Any]) -> Dict[str, List[str]]:
+    """Merge config-supplied signal words over the built-in defaults.
+
+    Two optional config keys, each a ``{tier: [phrases]}`` map:
+      * ``"signals"``       — *replaces* the default list for that tier outright.
+      * ``"extra_signals"`` — *appends* to the (possibly replaced) list.
+
+    So the common case — "keep the defaults, add my domain words" — is just
+    ``extra_signals``; a full re-tune for a non-coding domain uses ``signals``.
+    Phrases are lower-cased here so matching stays case-insensitive.
+    """
+    override = config.get("signals") or {}
+    extra = config.get("extra_signals") or {}
+    resolved: Dict[str, List[str]] = {}
+    for tier in TIER_ORDER:
+        base = list(override.get(tier, DEFAULT_SIGNALS[tier]))
+        base.extend(extra.get(tier, []))
+        resolved[tier] = [str(p).lower() for p in base]
+    return resolved
 
 
 @dataclass
@@ -142,9 +173,10 @@ def classify(
     word_count = _count_words(stripped)
     text_lc = stripped.lower()
 
-    haiku_hits = _matched(text_lc, HAIKU_SIGNALS)
-    sonnet_hits = _matched(text_lc, SONNET_SIGNALS)
-    opus_hits = _matched(text_lc, OPUS_SIGNALS)
+    signals = resolve_signals(config)
+    haiku_hits = _matched(text_lc, signals["haiku"])
+    sonnet_hits = _matched(text_lc, signals["sonnet"])
+    opus_hits = _matched(text_lc, signals["opus"])
 
     long_ctx = int(thresholds.get("long_context_tokens", 60000))
     haiku_max = int(thresholds.get("haiku_max_word_count", 60))

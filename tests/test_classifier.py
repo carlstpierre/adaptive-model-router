@@ -84,6 +84,31 @@ class TestMechanicalButLong(unittest.TestCase):
         self.assertEqual(tier_of(prompt), "sonnet")
 
 
+class TestConfigOverridableSignals(unittest.TestCase):
+    def _cfg(self, **over):
+        cfg = dict(DEFAULT_CONFIG)
+        cfg.update(over)
+        return cfg
+
+    def test_extra_signals_append_to_defaults(self):
+        # A domain word steps a turn up without losing the built-in vocabulary.
+        cfg = self._cfg(extra_signals={"opus": ["terraform plan"]})
+        self.assertEqual(classify("run terraform plan on prod", cfg).tier, "opus")
+        # defaults still work
+        self.assertEqual(classify("grep for TODO", cfg).tier, "haiku")
+
+    def test_signals_replace_defaults(self):
+        # Full re-tune: replace haiku vocab; an old default no longer matches.
+        cfg = self._cfg(signals={"haiku": ["check the weather"]})
+        self.assertEqual(classify("check the weather please", cfg).tier, "haiku")
+        # "grep" was a default haiku signal but is now gone -> not haiku
+        self.assertNotEqual(classify("grep for the pattern in logs here now", cfg).tier, "haiku")
+
+    def test_signals_are_case_insensitive(self):
+        cfg = self._cfg(extra_signals={"opus": ["KUBERNETES OPERATOR"]})
+        self.assertEqual(classify("write a Kubernetes Operator for this", cfg).tier, "opus")
+
+
 class TestTelemetryShape(unittest.TestCase):
     def test_telemetry_record_has_intended_tier(self):
         rec = classify("implement a parser", DEFAULT_CONFIG).to_telemetry(action="warn")
