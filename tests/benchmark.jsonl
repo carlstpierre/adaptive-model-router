@@ -1,0 +1,32 @@
+{"prompt": "read the file src/server.py and show me the top", "expected": "haiku"}
+{"prompt": "grep for TODO across the repo", "expected": "haiku"}
+{"prompt": "rename getUser to fetchUser in this file", "expected": "haiku"}
+{"prompt": "run git status", "expected": "haiku"}
+{"prompt": "format this file with prettier", "expected": "haiku"}
+{"prompt": "fix the typo in the README heading", "expected": "haiku"}
+{"prompt": "convert this list to json", "expected": "haiku"}
+{"prompt": "summarize what this function does", "expected": "haiku"}
+{"prompt": "yes do it", "expected": "haiku"}
+{"prompt": "looks good, go ahead", "expected": "haiku"}
+{"prompt": "list files in the config directory", "expected": "haiku"}
+{"prompt": "add a comment explaining this regex", "expected": "haiku"}
+{"prompt": "implement a debounce helper in utils.ts", "expected": "sonnet"}
+{"prompt": "write a unit test for the parse function", "expected": "sonnet"}
+{"prompt": "fix the bug where the form submits twice", "expected": "sonnet"}
+{"prompt": "refactor this function to remove the nested loop", "expected": "sonnet"}
+{"prompt": "add validation to the signup endpoint", "expected": "sonnet"}
+{"prompt": "code review this diff and flag issues", "expected": "sonnet"}
+{"prompt": "debug why this test is failing", "expected": "sonnet"}
+{"prompt": "which option is better, context or redux here", "expected": "sonnet"}
+{"prompt": "wire up the new settings route to the handler", "expected": "sonnet"}
+{"prompt": "build a pagination component", "expected": "sonnet"}
+{"prompt": "design the architecture for a multi-tenant billing system with usage metering", "expected": "opus"}
+{"prompt": "there's a subtle race condition somewhere in the worker pool, find the root cause", "expected": "opus"}
+{"prompt": "plan the migration from the monolith to services across the codebase", "expected": "opus"}
+{"prompt": "analyze the trade-offs between an event-sourced and a CRUD data model for this", "expected": "opus"}
+{"prompt": "rearchitect the caching layer for consistency across services", "expected": "opus"}
+{"prompt": "this intermittent deadlock only shows up under load, help me root-cause it end-to-end", "expected": "opus"}
+{"prompt": "review the whole codebase and propose a refactor of the auth flow across modules", "expected": "opus"}
+{"prompt": "what time is it", "expected": "haiku"}
+{"prompt": "explain how promises work", "expected": "sonnet"}
+{"prompt": "help me name this variable", "expected": "sonnet"}

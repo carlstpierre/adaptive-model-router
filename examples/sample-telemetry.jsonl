@@ -1,0 +1,8 @@
+{"ts": "2026-06-28T17:01:12Z", "intended_tier": "haiku", "billed_tier": "haiku", "tokens": 1800, "verifier": "pass", "action": "autoswitch", "prompt_preview": "grep for TODO across the repo"}
+{"ts": "2026-06-28T17:03:44Z", "intended_tier": "sonnet", "billed_tier": "sonnet", "tokens": 5200, "verifier": "pass", "action": "autoswitch", "prompt_preview": "implement a debounce helper in utils.ts"}
+{"ts": "2026-06-28T17:06:09Z", "intended_tier": "sonnet", "billed_tier": "opus", "tokens": 6100, "verifier": "pass", "escalated": false, "action": "autoswitch", "prompt_preview": "add validation to the signup endpoint"}
+{"ts": "2026-06-28T17:09:31Z", "intended_tier": "haiku", "billed_tier": "opus", "tokens": 900, "verifier": "pass", "action": "autoswitch", "prompt_preview": "run git status"}
+{"ts": "2026-06-28T17:12:55Z", "intended_tier": "opus", "billed_tier": "opus", "tokens": 41000, "verifier": "fail", "escalated": true, "action": "autoswitch", "prompt_preview": "design the architecture for a billing system"}
+{"ts": "2026-06-28T17:15:20Z", "intended_tier": "sonnet", "billed_tier": "sonnet", "tokens": 4300, "verifier": "pass", "action": "autoswitch", "prompt_preview": "fix the bug where the form submits twice"}
+{"ts": "2026-06-28T17:18:02Z", "intended_tier": "haiku", "billed_tier": "haiku", "tokens": 1200, "verifier": "pass", "action": "autoswitch", "prompt_preview": "rename getUser to fetchUser"}
+{"ts": "2026-06-28T17:21:47Z", "intended_tier": "opus", "billed_tier": "opus", "tokens": 38000, "verifier": "pass", "action": "autoswitch", "prompt_preview": "root-cause the intermittent deadlock under load"}
